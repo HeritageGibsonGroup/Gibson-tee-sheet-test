@@ -1016,6 +1016,52 @@
   .ts-lunch-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
   .ts-lunch-actions button{ background:#fff; color:var(--fairway); border:1.5px solid var(--fairway); padding:8px 14px; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer; }
   .ts-lunch-actions button.primary{ background:var(--fairway); color:var(--ivory); }
+  /* Snapshot tab (Dec 16, 2026): one page with my booking duty, my
+     sign-ups for the next three weeks, and events (the monthly lunch). */
+  .ts-snap-name{ font-family:'Inter',sans-serif; font-size:15px; color:#6b6a5e; font-weight:400; }
+  .ts-snap-box{ background:#fff; border:1px solid var(--ivory-line); border-radius:12px; padding:14px; box-shadow:0 6px 20px rgba(27,67,50,0.06); }
+  .ts-snap-bar{ background:var(--sage); color:#fff; font-family:'Inter',sans-serif; font-size:16px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; text-align:center; padding:9px 10px; border-radius:7px; margin:22px 0 10px; }
+  .ts-snap-bar:first-child{ margin-top:0; }
+  .ts-snap-empty{ font-size:14px; color:#6b6a5e; margin:4px 0 2px; }
+  .ts-snap-legend{ display:flex; align-items:center; gap:7px; font-size:13px; color:#6b6a5e; margin:0 0 8px; }
+  .ts-snap-legend i{ display:inline-block; width:14px; height:14px; border-radius:3px; background:#E4EFE1; border-left:4px solid var(--fairway-dark); }
+  .ts-snap-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0 16px; }
+  .ts-snap-head{ font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--fairway-dark); text-align:center; padding:4px 0 6px; border-bottom:2px solid var(--brass); margin-bottom:6px; }
+  .ts-snap-cell{ border-bottom:1px dashed var(--ivory-line); padding:8px 0; min-width:0; }
+  .ts-snap-cell.blank{ border-bottom-color:transparent; }
+  .ts-snap-item{ display:flex; gap:12px; align-items:flex-start; padding:8px; border-radius:8px; }
+  .ts-snap-item.in{ background:#E4EFE1; border-left:4px solid var(--fairway-dark); padding-left:8px; }
+  .ts-snap-item.standby{ background:#FBF0E2; border-left:4px solid var(--brass); }
+  .ts-snap-date{ width:40px; flex:none; text-align:center; border-right:1px dashed var(--ivory-line); padding-right:9px; line-height:1.1; }
+  .ts-snap-date .dow{ font-size:10px; letter-spacing:.08em; color:var(--sage); text-transform:uppercase; }
+  .ts-snap-date .num{ font-size:20px; font-weight:600; color:var(--ink); }
+  .ts-snap-date .mon{ font-size:10px; letter-spacing:.08em; color:#8b8a7c; text-transform:uppercase; }
+  .ts-snap-main{ flex:1; min-width:0; }
+  .ts-snap-title{ font-size:15px; font-weight:600; color:var(--ink); line-height:1.35; }
+  .ts-snap-sub{ font-size:13px; color:#6b6a5e; line-height:1.4; margin-top:1px; }
+  .ts-snap-sub b{ color:var(--ink); }
+  .ts-snap-ctrl{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center; }
+  .ts-snap-ctrl select{ font-family:'Inter',sans-serif; font-size:14px; padding:8px 12px; border-radius:20px; border:1.5px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; max-width:100%; }
+  .ts-snap-ctrl select.on{ background:var(--fairway-dark); border-color:var(--fairway-dark); color:#fff; font-weight:600; }
+  .ts-snap-ctrl select.ts-tee-select{ border-radius:7px; border:1px solid var(--ivory-line); padding:6px 8px; font-size:13px; }
+  .ts-snap-ctrl .ts-holes-group{ margin:0; }
+  .ts-snap-more{ margin-top:10px; font-size:13px; }
+  .ts-snap-more button{ background:none; border:none; padding:0; color:var(--fairway); font-weight:600; text-decoration:underline; cursor:pointer; font-size:13px; }
+  .ts-snap-duty .ts-snap-item{ border-bottom:1px dashed var(--ivory-line); border-radius:0; padding:8px 0; }
+  .ts-snap-duty .ts-snap-item:last-child{ border-bottom:none; }
+  .ts-snap-event{ display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+  .ts-snap-event .ts-snap-ctrl{ margin-top:0; }
+  .ts-snap-who{ font-size:13px; color:#6b6a5e; margin-top:4px; }
+  @media (max-width:640px){
+    .ts-snap-grid{ grid-template-columns:1fr; }
+    .ts-snap-head, .ts-snap-cell.blank{ display:none; }
+  }
+  @media print{
+    .ts-snap-ctrl, .ts-snap-more{ display:none !important; }
+    .ts-snap-box{ box-shadow:none; border:none; padding:0; }
+    .ts-snap-bar{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .ts-snap-item.in, .ts-snap-item.standby{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
   .ts-lunch-tag{ font-size:11px; color:#6b6a5e; background:var(--ivory); border:1px solid var(--ivory-line); border-radius:10px; padding:2px 7px; white-space:nowrap; }
 </style>
 
@@ -1122,11 +1168,11 @@
   const GOLF_TOMORROW_EXTRA_CC = ['stevekirchhoff52@gmail.com', 'rtleene@aol.com'];
   const BOOKING_WINDOW_DAYS = 14; // club allows booking 2 weeks ahead
   const WEEKS_AHEAD = 52;
-  const VERSION_DATE = 'December 11, 2026'; // update this each time a change is promoted to live
+  const VERSION_DATE = 'December 16, 2026'; // update this each time a change is promoted to live
   // Shown in the top-right corner next to the script's own SCRIPT_VERSION, so
   // it's easy to see which page and script versions a site is running.
   // Bump it with every change to this file.
-  const APP_VERSION = '2026.12.11p';
+  const APP_VERSION = '2026.12.16';
   const PLAY_DOWS = [1,3,5]; // Mon, Wed, Fri
   const HOLES_CYCLE = ['18','F9','B9'];
   const HOLES_LABEL = { '18': '18 holes', 'F9': 'Front 9', 'B9': 'Back 9' };
@@ -2260,7 +2306,7 @@
   let scriptVersion = null;
   let expanded = {};
   let expandCollapseState = null; // 'expand' | 'collapse' | null — just for the subtle indicator
-  let activeSection = 'schedule'; // 'schedule' | 'duty' | 'handicaps' | 'scoring' | 'comms' | 'admin'
+  let activeSection = 'snapshot'; // 'snapshot' | 'schedule' | 'duty' | 'handicaps' | 'scoring' | 'comms' | 'admin'
   let activityLogView = 'upcoming'; // Admin > Activity Log: 'upcoming' | 'past'
   let adminSubTab = 'roster'; // 'roster' | 'closures' | 'planDuty' | 'pastDuty' | 'activityLog' | 'data' | 'reminders' | 'handicaps' | 'lunch'
   let scoringSelectedDate = null; // dateKey currently shown on the Scoring & Bets tab — always the upcoming round unless reviewDateKey (below) pins it to a past one
@@ -3507,7 +3553,7 @@
     isAdmin = false;
     isGuestVerified = false;
     try{ localStorage.setItem(GUEST_UNLOCK_KEY, 'false'); }catch(e){}
-    activeSection = 'schedule';
+    activeSection = 'snapshot';
     root.innerHTML = '';
     if(loginGateNeeded()) await showLoginGate();
     render();
@@ -5777,6 +5823,9 @@ function computedCourseHandicap(indexVal, tee){
           <button class="ts-tab ${activeSection==='admin'?'active':''}" data-tab="admin">
             <span class="ts-tab-icon">⚙️</span><span class="ts-tab-label">Admin</span>
           </button>` : ''}
+          <button class="ts-tab ${activeSection==='snapshot'?'active':''}" data-tab="snapshot">
+            <span class="ts-tab-icon">📋</span><span class="ts-tab-label">My Snapshot</span>
+          </button>
           <button class="ts-tab ${activeSection==='schedule'?'active':''}" data-tab="schedule">
             <span class="ts-tab-icon">📅</span><span class="ts-tab-label">Upcoming Dates</span>
           </button>
@@ -5808,6 +5857,7 @@ function computedCourseHandicap(indexVal, tee){
           </div>
           <div id="ts-admin-content"></div>
         ` : ''}
+        ${activeSection === 'snapshot' ? `<div id="ts-snapshot-panel"></div>` : ''}
         ${activeSection === 'duty' ? `<div id="ts-duty-panel"></div>` : ''}
         ${activeSection === 'handicaps' ? `<div id="ts-handicaps-public-panel"></div>` : ''}
         ${activeSection === 'scoring' ? `<div id="ts-scoring-panel"></div>` : ''}
@@ -5858,6 +5908,10 @@ function computedCourseHandicap(indexVal, tee){
       </div>`;
 
     root.innerHTML = html;
+
+    if(activeSection === 'snapshot'){
+      renderSnapshotPanel(document.getElementById('ts-snapshot-panel'), schedule);
+    }
 
     if(activeSection === 'duty'){
       renderDutyPanel(document.getElementById('ts-duty-panel'), schedule);
@@ -6792,6 +6846,250 @@ function computedCourseHandicap(indexVal, tee){
     lunchAdminCall('status').catch(e => {
       lunchAdminState = { loading: false, payload: lunchAdminState.payload, error: (e && e.message) || 'Could not reach the server.' };
     }).then(() => { if(activeSection === 'admin' && adminSubTab === 'lunch') render(); });
+  }
+
+  // ---------------------------------------------------------------------
+  // SNAPSHOT TAB (Dec 16, 2026): the landing page. Three parts:
+  //   My Booking Duty: my upcoming pro shop trips (Booking Duty tab has
+  //     swaps and the full list).
+  //   My Sign-ups: the next three weeks of play days, Mon/Wed/Fri columns,
+  //     with the same sign-up menu, holes and tee controls as Upcoming Dates
+  //     (same data-* attributes, so wireEvents handles them).
+  //   My Events: the next monthly lunch. The backend's lunch_mine action
+  //     gives this player's personal lunch token, and signing up goes
+  //     through the same lunch_rsvp action as the invitation email's page,
+  //     so the app and the email always agree.
+  // ---------------------------------------------------------------------
+  const SNAPSHOT_DAYS = 21;
+  const snapLunch = { viewer: null, loading: false, payload: null, error: '', busy: false, showNames: false };
+
+  async function snapLunchFetch(){
+    const viewer = meId || '';
+    snapLunch.viewer = viewer; snapLunch.loading = true; snapLunch.error = '';
+    try{
+      const res = await fetchWithTimeout(`${BACKEND_URL}?key=${encodeURIComponent(BACKEND_KEY)}&action=lunch_mine&viewer=${encodeURIComponent(viewer)}`);
+      const parsed = JSON.parse(await res.text());
+      if(snapLunch.viewer !== viewer) return;
+      if(parsed && parsed.error) throw new Error(parsed.error);
+      // An older script doesn't know lunch_mine and sends back the whole
+      // app data instead: say so rather than showing nothing.
+      if(!parsed || !parsed.lunch){ snapLunch.payload = null; snapLunch.error = 'old-script'; }
+      else snapLunch.payload = parsed;
+    }catch(err){
+      if(snapLunch.viewer !== viewer) return;
+      snapLunch.payload = null; snapLunch.error = (err && err.message) || 'Could not load the lunch.';
+    }finally{
+      if(snapLunch.viewer === viewer) snapLunch.loading = false;
+    }
+    if(activeSection === 'snapshot') render();
+  }
+
+  async function snapLunchSetGoing(going){
+    const P = snapLunch.payload;
+    if(!P || !P.token || snapLunch.busy) return;
+    snapLunch.busy = true; snapLunch.saveError = ''; render();
+    try{
+      const res = await fetchWithTimeout(`${BACKEND_URL}?key=${encodeURIComponent(BACKEND_KEY)}&action=lunch_rsvp`, {
+        method: 'POST', quietBusy: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: P.token, date: P.lunch.key, going })
+      });
+      const parsed = JSON.parse(await res.text());
+      if(!parsed || parsed.error || !parsed.lunch) throw new Error((parsed && parsed.error) || 'Something went wrong.');
+      parsed.token = P.token; parsed.noEmail = P.noEmail;
+      snapLunch.payload = parsed;
+    }catch(err){
+      snapLunch.saveError = 'That did not save: ' + ((err && err.message) || err) + ' Please try again.';
+    }finally{
+      snapLunch.busy = false;
+    }
+    if(activeSection === 'snapshot') render();
+  }
+
+  function snapDateBlock(d){
+    return `<div class="ts-snap-date"><div class="dow">${DOW_NAMES[d.getDay()]}</div><div class="num">${d.getDate()}</div><div class="mon">${MON_NAMES[d.getMonth()]}</div></div>`;
+  }
+
+  function snapDutyHtml(schedule){
+    if(!meId) return `<p class="ts-snap-empty">Pick who you are above to see your booking duty.</p>`;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const mine = schedule.filter(d => {
+      const key = fmtDateKey(d);
+      return data.duty[key] === meId && !data.closures[key] && bookingDateFor(key) >= today;
+    });
+    if(!mine.length) return `<p class="ts-snap-empty">No upcoming booking duty.</p>`;
+    const SHOW = 4;
+    const rows = mine.slice(0, SHOW).map(d => {
+      const key = fmtDateKey(d);
+      const b = bookingDateFor(key);
+      const bKey = fmtDateKey(b);
+      const arrival = arrivalTimeFor(bKey);
+      const days = daysBetween(today, b);
+      const when = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${DOW_NAMES[b.getDay()]}, ${MON_NAMES[b.getMonth()]} ${b.getDate()}`;
+      const count = (data.signups[key] || []).length;
+      const tt = count > 0 ? Math.min(MAX_TEE_TIMES, Math.ceil(count/PLAYERS_PER_TEE_TIME)) : 0;
+      return `<div class="ts-snap-item">
+          ${snapDateBlock(b)}
+          <div class="ts-snap-main">
+            <div class="ts-snap-title">${when}: pro shop${arrival ? ' at ' + esc(arrival) : ''}</div>
+            <div class="ts-snap-sub">Request tee times for <b>${DOW_NAMES[d.getDay()]}, ${MON_NAMES[d.getMonth()]} ${d.getDate()}</b>${days <= 2 ? ` · ${tt || 'no'} tee time${tt===1?'':'s'} so far (${count} signed up)` : ''}</div>
+          </div>
+        </div>`;
+    }).join('');
+    const more = mine.length > SHOW ? `${mine.length - SHOW} more later. ` : '';
+    return `<div class="ts-snap-duty">${rows}</div>
+      <div class="ts-snap-more">${more}<button data-snap-goto="duty">Booking Duty tab</button> to see them all or give a date away.</div>`;
+  }
+
+  function snapSignupCellHtml(d){
+    const key = fmtDateKey(d);
+    const closure = data.closures[key];
+    if(closure){
+      return `<div class="ts-snap-item">${snapDateBlock(d)}<div class="ts-snap-main"><div class="ts-snap-title" style="color:var(--rust);">Course closed</div>${String(closure).trim() ? `<div class="ts-snap-sub">${esc(closure)}</div>` : ''}</div></div>`;
+    }
+    const entries = data.signups[key] || [];
+    const capacity = capacityFor(key);
+    const { confirmed, standby } = splitConfirmedStandby(entries, capacity);
+    const mine = meId ? findSignup(key, meId) : null;
+    const onStandby = !!(mine && capacity != null && !confirmed.some(e => e.id === meId));
+    const confirmedCount = confirmedTeeTimesCountFor(key);
+    const tt = entries.length > 0 ? Math.min(MAX_TEE_TIMES, Math.ceil(entries.length/PLAYERS_PER_TEE_TIME)) : 0;
+    const countLine = capacity != null
+      ? `${confirmed.length} playing${standby.length ? ` · ${standby.length} on standby` : ''} · ${confirmedCount || tt} tee time${(confirmedCount || tt)===1?'':'s'}`
+      : `${entries.length} signed up · ${tt} tee time${tt===1?'':'s'}`;
+    const notice = data.notices[key] && data.notices[key].trim() ? `<div class="ts-snap-sub">⚠️ ${esc(data.notices[key])}</div>` : '';
+    if(mine){
+      const gen = data.teams[key];
+      let teamNote = '';
+      if(gen && Array.isArray(gen.teams)){
+        const i = gen.teams.findIndex(t => (t || []).some(p => p && p.id === meId));
+        if(i >= 0) teamNote = ` · Team ${i+1}`;
+      }
+      const standbyPos = onStandby ? standby.findIndex(e => e.id === meId) + 1 : 0;
+      const title = onStandby ? `On standby${standbyPos ? ' (#' + standbyPos + ')' : ''}` : `Playing ${HOLES_LABEL[mine.holes] || '18 holes'}${teamNote}`;
+      const effectiveTee = mine.tee || ((data.roster.find(p => p.id === meId) || {}).defaultTee) || '';
+      return `<div class="ts-snap-item ${onStandby ? 'standby' : 'in'}">
+          ${snapDateBlock(d)}
+          <div class="ts-snap-main">
+            <div class="ts-snap-title">${title}</div>
+            <div class="ts-snap-sub">${countLine}${effectiveTee ? ` · ${esc(effectiveTee)} tee` : ''}</div>
+            ${notice}
+            <div class="ts-snap-ctrl">
+              <select class="on" data-signup-select="${key}">
+                <option value="in" selected>${onStandby ? 'On standby ✓' : 'Signed up ✓'}</option>
+                <option value="out">Remove me</option>
+              </select>
+              <div class="ts-holes-group">
+                ${HOLES_CYCLE.map(h => `<button class="ts-holes-pill ${mine.holes===h?'active':''}" data-holes-set="${key}|${h}">${HOLES_PILL_LABEL[h]}</button>`).join('')}
+              </div>
+              ${data.teeOptions.length ? `<select class="ts-tee-select" data-tee-set="${key}">
+                ${data.teeOptions.map(tee => `<option value="${esc(tee)}" ${effectiveTee===tee?'selected':''}>${esc(tee)} tee</option>`).join('')}
+              </select>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+    const full = capacity != null && confirmed.length >= capacity && !confirmed.some(e => e.holes !== '18');
+    return `<div class="ts-snap-item">
+        ${snapDateBlock(d)}
+        <div class="ts-snap-main">
+          <div class="ts-snap-title">${countLine}</div>
+          ${notice}
+          <div class="ts-snap-ctrl">
+            <select data-signup-select="${key}" ${meId ? '' : 'disabled title="Select your name first"'}>
+              <option value="out" selected>Click to sign up</option>
+              <option value="in">${full ? 'Join standby list' : "I'm in"}</option>
+            </select>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function snapSignupsHtml(schedule){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const end = new Date(today); end.setDate(end.getDate() + SNAPSHOT_DAYS);
+    const days = schedule.filter(d => d < end);
+    if(!days.length) return `<p class="ts-snap-empty">No play days in the next three weeks.</p>`;
+    // Three columns (Mon, Wed, Fri); blank cells keep each day under its own column.
+    const col = d => PLAY_DOWS.indexOf(d.getDay());
+    let cells = '', pos = 0;
+    days.forEach(d => {
+      const c = Math.max(0, col(d));
+      while(pos % 3 !== c){ cells += `<div class="ts-snap-cell blank"></div>`; pos++; }
+      cells += `<div class="ts-snap-cell">${snapSignupCellHtml(d)}</div>`; pos++;
+    });
+    return `
+      <div class="ts-snap-legend"><i></i>Signed up</div>
+      <div class="ts-snap-grid">
+        ${PLAY_DOWS.map(dow => `<div class="ts-snap-head">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dow]}</div>`).join('')}
+        ${cells}
+      </div>
+      <div class="ts-snap-more"><button data-snap-goto="schedule">Upcoming Dates</button> for later dates and who's playing.</div>`;
+  }
+
+  function snapEventsHtml(){
+    if(!meId) return `<p class="ts-snap-empty">Pick who you are above to see events.</p>`;
+    if(snapLunch.viewer !== meId && !snapLunch.loading) snapLunchFetch();
+    const P = snapLunch.payload;
+    if(!P){
+      if(snapLunch.error === 'old-script') return `<p class="ts-snap-empty">The monthly lunch will show here once the app's script is updated.</p>`;
+      if(snapLunch.error) return `<p class="ts-snap-empty">Could not load the monthly lunch. <span class="ts-snap-more"><button data-snap-lunch-retry="1">Try again</button></span></p>`;
+      return `<p class="ts-snap-empty">Loading the monthly lunch…</p>`;
+    }
+    const L = P.lunch;
+    const d = new Date(L.key + 'T00:00:00');
+    const going = !!(P.me && P.me.going);
+    const n = (P.attendees || []).length;
+    const table = L.booked ? 'Reservation made' : `Tom books a table once ${L.minCount} or more are coming`;
+    const names = (P.attendees || []).map(a => esc(a.name)).join(', ');
+    const ctrl = P.noEmail
+      ? `<div class="ts-snap-sub">Your email address isn't in the app yet, so you can't sign up here. Ask Tom to add it.</div>`
+      : `<div class="ts-snap-ctrl">
+          <select class="${going ? 'on' : ''}" data-snap-lunch="1" ${snapLunch.busy ? 'disabled' : ''}>
+            ${going
+              ? `<option value="yes" selected>Signed up ✓</option><option value="no">Can't make it</option>`
+              : `<option value="no" selected>Click to sign up</option><option value="yes">I'll be there</option>`}
+          </select>
+          ${snapLunch.busy ? '<span class="ts-snap-sub">Saving…</span>' : ''}
+        </div>
+        ${snapLunch.saveError ? `<div class="ts-snap-sub" style="color:var(--rust);">${esc(snapLunch.saveError)}</div>` : ''}`;
+    return `
+      <div class="ts-snap-legend"><i></i>Signed up</div>
+      <div class="ts-snap-item ${going ? 'in' : ''}">
+        ${snapDateBlock(d)}
+        <div class="ts-snap-main">
+          <div class="ts-snap-title">🍽️ Monthly lunch · ${esc(L.place)}, ${esc(L.time)}</div>
+          ${L.early ? `<div class="ts-snap-sub">${esc(L.early.charAt(0).toUpperCase() + L.early.slice(1))}.</div>` : ''}
+          ${L.note ? `<div class="ts-snap-sub">${esc(L.note)}</div>` : ''}
+          <div class="ts-snap-sub">${n} signed up · ${table}</div>
+          ${n ? `<div class="ts-snap-who">${snapLunch.showNames ? `Coming: ${names}. ` : ''}<span class="ts-snap-more"><button data-snap-lunch-names="1">${snapLunch.showNames ? 'Hide names' : "See who's coming"}</button></span></div>` : ''}
+          ${ctrl}
+        </div>
+      </div>`;
+  }
+
+  function renderSnapshotPanel(el, schedule){
+    const me = data.roster.find(p => p.id === meId);
+    el.innerHTML = `
+      <div class="ts-section-title-row">
+        <h2 class="ts-section-title">My Snapshot ${me ? `<span class="ts-snap-name">· ${esc(me.name)}</span>` : ''}</h2>
+        <button class="ts-print-btn" id="ts-print-snapshot">🖨️ Print</button>
+      </div>
+      <div class="ts-snap-box">
+        <div class="ts-snap-bar">My Booking Duty</div>
+        ${snapDutyHtml(schedule)}
+        <div class="ts-snap-bar">My Sign-ups</div>
+        ${snapSignupsHtml(schedule)}
+        <div class="ts-snap-bar">My Events</div>
+        ${snapEventsHtml()}
+      </div>`;
+    el.querySelectorAll('[data-snap-goto]').forEach(b => b.onclick = () => { activeSection = b.getAttribute('data-snap-goto'); render(); window.scrollTo(0, 0); });
+    const sel = el.querySelector('[data-snap-lunch]');
+    if(sel) sel.onchange = () => snapLunchSetGoing(sel.value === 'yes');
+    const names = el.querySelector('[data-snap-lunch-names]');
+    if(names) names.onclick = () => { snapLunch.showNames = !snapLunch.showNames; render(); };
+    const retry = el.querySelector('[data-snap-lunch-retry]');
+    if(retry) retry.onclick = () => { snapLunch.error = ''; snapLunchFetch(); render(); };
   }
 
   function renderLunchPanel(el){
@@ -9409,7 +9707,7 @@ function computedCourseHandicap(indexVal, tee){
   }
 
   function wireEvents(){
-    ['ts-print-schedule', 'ts-print-duty', 'ts-print-roster', 'ts-print-scorecards'].forEach(id => {
+    ['ts-print-snapshot', 'ts-print-schedule', 'ts-print-duty', 'ts-print-roster', 'ts-print-scorecards'].forEach(id => {
       const btn = document.getElementById(id);
       if(btn){ btn.onclick = () => window.print(); }
     });

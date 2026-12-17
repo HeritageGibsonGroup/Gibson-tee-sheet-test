@@ -1178,7 +1178,7 @@
   // Shown in the top-right corner next to the script's own SCRIPT_VERSION, so
   // it's easy to see which page and script versions a site is running.
   // Bump it with every change to this file.
-  const APP_VERSION = '2026.12.17c';
+  const APP_VERSION = '2026.12.17d';
   const PLAY_DOWS = [1,3,5]; // Mon, Wed, Fri
   const HOLES_CYCLE = ['18','F9','B9'];
   const HOLES_LABEL = { '18': '18 holes', 'F9': 'Front 9', 'B9': 'Back 9' };
@@ -7052,12 +7052,11 @@ function computedCourseHandicap(indexVal, tee){
     const lunchUrl = P.token ? `${window.location.origin}${window.location.pathname}?lunch=${encodeURIComponent(P.token)}&date=${encodeURIComponent(L.key)}` : '';
     const names = (P.attendees || []).map(a => esc(a.name)).join(', ');
     // Signing up or off happens on the player's own Monthly Lunch page
-    // (link above), not here (Tom, Dec 17).
+    // (the "See who's coming" link), not here (Tom, Dec 17).
     const ctrl = P.noEmail
       ? `<div class="ts-snap-sub">Your email address isn't in the app yet, so you don't have a lunch page. Ask Tom to add it.</div>`
       : '';
     return `
-      ${lunchUrl ? `<div class="ts-snap-link"><a href="${esc(lunchUrl)}" target="_blank" rel="noopener">Monthly Lunch page</a></div>` : ''}
       <div class="ts-snap-item ${going ? 'in' : ''}">
         ${snapDateBlock(d)}
         <div class="ts-snap-main">

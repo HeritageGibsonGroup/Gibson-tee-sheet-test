@@ -1047,8 +1047,14 @@
   .ts-snap-ctrl .ts-holes-group{ margin:0; }
   .ts-snap-more{ margin-top:10px; font-size:13px; }
   .ts-snap-more button{ background:none; border:none; padding:0; color:var(--fairway); font-weight:600; text-decoration:underline; cursor:pointer; font-size:13px; }
-  .ts-snap-duty .ts-snap-item{ border-bottom:1px dashed var(--ivory-line); border-radius:0; padding:8px 0; }
-  .ts-snap-duty .ts-snap-item:last-child{ border-bottom:none; }
+  .ts-snap-duty{ display:grid; grid-template-columns:repeat(2, 1fr); gap:0 16px; }
+  .ts-snap-duty .ts-snap-item{ border-radius:0; padding:8px 0; }
+  @media (max-width:640px){ .ts-snap-duty{ grid-template-columns:1fr; } .ts-snap-duty .ts-snap-item + .ts-snap-item{ border-top:1px dashed var(--ivory-line); } }
+  .ts-snap-status{ font-size:14px; font-weight:600; margin-top:3px; }
+  .ts-snap-status.yes{ color:var(--fairway-dark); }
+  .ts-snap-status.no{ color:var(--rust); }
+  .ts-snap-link{ margin:0 0 8px; font-size:14px; }
+  .ts-snap-link a{ color:var(--fairway); font-weight:600; }
   .ts-snap-event{ display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
   .ts-snap-event .ts-snap-ctrl{ margin-top:0; }
   .ts-snap-who{ font-size:13px; color:#6b6a5e; margin-top:4px; }
@@ -1168,11 +1174,11 @@
   const GOLF_TOMORROW_EXTRA_CC = ['stevekirchhoff52@gmail.com', 'rtleene@aol.com'];
   const BOOKING_WINDOW_DAYS = 14; // club allows booking 2 weeks ahead
   const WEEKS_AHEAD = 52;
-  const VERSION_DATE = 'December 16, 2026'; // update this each time a change is promoted to live
+  const VERSION_DATE = 'December 17, 2026'; // update this each time a change is promoted to live
   // Shown in the top-right corner next to the script's own SCRIPT_VERSION, so
   // it's easy to see which page and script versions a site is running.
   // Bump it with every change to this file.
-  const APP_VERSION = '2026.12.16';
+  const APP_VERSION = '2026.12.17';
   const PLAY_DOWS = [1,3,5]; // Mon, Wed, Fri
   const HOLES_CYCLE = ['18','F9','B9'];
   const HOLES_LABEL = { '18': '18 holes', 'F9': 'Front 9', 'B9': 'Back 9' };
@@ -6918,7 +6924,7 @@ function computedCourseHandicap(indexVal, tee){
       return data.duty[key] === meId && !data.closures[key] && bookingDateFor(key) >= today;
     });
     if(!mine.length) return `<p class="ts-snap-empty">No upcoming booking duty.</p>`;
-    const SHOW = 4;
+    const SHOW = 2;
     const rows = mine.slice(0, SHOW).map(d => {
       const key = fmtDateKey(d);
       const b = bookingDateFor(key);
@@ -6938,7 +6944,7 @@ function computedCourseHandicap(indexVal, tee){
     }).join('');
     const more = mine.length > SHOW ? `${mine.length - SHOW} more later. ` : '';
     return `<div class="ts-snap-duty">${rows}</div>
-      <div class="ts-snap-more">${more}<button data-snap-goto="duty">Booking Duty tab</button> to see them all or give a date away.</div>`;
+      <div class="ts-snap-more">${more}<button data-snap-goto="duty">Booking Duty tab</button> to see the full list or swap a date.</div>`;
   }
 
   function snapSignupCellHtml(d){
@@ -7007,7 +7013,8 @@ function computedCourseHandicap(indexVal, tee){
 
   function snapSignupsHtml(schedule){
     const today = new Date(); today.setHours(0,0,0,0);
-    const end = new Date(today); end.setDate(end.getDate() + SNAPSHOT_DAYS);
+    // At most three calendar weeks (rows): this week, starting Monday, plus the next two.
+    const end = new Date(today); end.setDate(end.getDate() - ((today.getDay() + 6) % 7) + SNAPSHOT_DAYS);
     const days = schedule.filter(d => d < end);
     if(!days.length) return `<p class="ts-snap-empty">No play days in the next three weeks.</p>`;
     // Three columns (Mon, Wed, Fri); blank cells keep each day under its own column.
@@ -7040,7 +7047,9 @@ function computedCourseHandicap(indexVal, tee){
     const d = new Date(L.key + 'T00:00:00');
     const going = !!(P.me && P.me.going);
     const n = (P.attendees || []).length;
-    const table = L.booked ? 'Reservation made' : `Tom books a table once ${L.minCount} or more are coming`;
+    // This player's own lunch page (same page as the invitation email's
+    // "Lunch Details" link), on whichever site (TEST or live) this is.
+    const lunchUrl = P.token ? `${window.location.origin}${window.location.pathname}?lunch=${encodeURIComponent(P.token)}&date=${encodeURIComponent(L.key)}` : '';
     const names = (P.attendees || []).map(a => esc(a.name)).join(', ');
     const ctrl = P.noEmail
       ? `<div class="ts-snap-sub">Your email address isn't in the app yet, so you can't sign up here. Ask Tom to add it.</div>`
@@ -7054,14 +7063,13 @@ function computedCourseHandicap(indexVal, tee){
         </div>
         ${snapLunch.saveError ? `<div class="ts-snap-sub" style="color:var(--rust);">${esc(snapLunch.saveError)}</div>` : ''}`;
     return `
-      <div class="ts-snap-legend"><i></i>Signed up</div>
+      ${lunchUrl ? `<div class="ts-snap-link"><a href="${esc(lunchUrl)}" target="_blank" rel="noopener">Monthly Lunch page</a></div>` : ''}
       <div class="ts-snap-item ${going ? 'in' : ''}">
         ${snapDateBlock(d)}
         <div class="ts-snap-main">
           <div class="ts-snap-title">🍽️ Monthly lunch · ${esc(L.place)}, ${esc(L.time)}</div>
-          ${L.early ? `<div class="ts-snap-sub">${esc(L.early.charAt(0).toUpperCase() + L.early.slice(1))}.</div>` : ''}
           ${L.note ? `<div class="ts-snap-sub">${esc(L.note)}</div>` : ''}
-          <div class="ts-snap-sub">${n} signed up · ${table}</div>
+          ${P.noEmail ? '' : `<div class="ts-snap-status ${going ? 'yes' : 'no'}">${going ? "✓ You're signed up" : "You're not signed up"}</div>`}
           ${n ? `<div class="ts-snap-who">${snapLunch.showNames ? `Coming: ${names}. ` : ''}<span class="ts-snap-more"><button data-snap-lunch-names="1">${snapLunch.showNames ? 'Hide names' : "See who's coming"}</button></span></div>` : ''}
           ${ctrl}
         </div>
@@ -7078,7 +7086,7 @@ function computedCourseHandicap(indexVal, tee){
       <div class="ts-snap-box">
         <div class="ts-snap-bar">My Booking Duty</div>
         ${snapDutyHtml(schedule)}
-        <div class="ts-snap-bar">My Sign-ups</div>
+        <div class="ts-snap-bar">My Upcoming Sign-ups</div>
         ${snapSignupsHtml(schedule)}
         <div class="ts-snap-bar">My Events</div>
         ${snapEventsHtml()}

@@ -1178,7 +1178,7 @@
   // Shown in the top-right corner next to the script's own SCRIPT_VERSION, so
   // it's easy to see which page and script versions a site is running.
   // Bump it with every change to this file.
-  const APP_VERSION = '2026.12.17b';
+  const APP_VERSION = '2026.12.17c';
   const PLAY_DOWS = [1,3,5]; // Mon, Wed, Fri
   const HOLES_CYCLE = ['18','F9','B9'];
   const HOLES_LABEL = { '18': '18 holes', 'F9': 'Front 9', 'B9': 'Back 9' };
@@ -7064,7 +7064,8 @@ function computedCourseHandicap(indexVal, tee){
           <div class="ts-snap-title">🍽️ Monthly lunch · ${esc(L.place)}, ${esc(L.time)}</div>
           ${L.note ? `<div class="ts-snap-sub">${esc(L.note)}</div>` : ''}
           ${P.noEmail ? '' : `<div class="ts-snap-status ${going ? 'yes' : 'no'}">${going ? "✓ You're signed up" : "You're not signed up"}</div>`}
-          ${n ? `<div class="ts-snap-who">${snapLunch.showNames ? `Coming: ${names}. ` : ''}<span class="ts-snap-more"><button data-snap-lunch-names="1">${snapLunch.showNames ? 'Hide names' : "See who's coming"}</button></span></div>` : ''}
+          ${lunchUrl ? `<div class="ts-snap-who"><a href="${esc(lunchUrl)}" target="_blank" rel="noopener" style="color:var(--fairway); font-weight:600;">See who's coming</a></div>`
+            : n ? `<div class="ts-snap-who">${snapLunch.showNames ? `Coming: ${names}. ` : ''}<span class="ts-snap-more"><button data-snap-lunch-names="1">${snapLunch.showNames ? 'Hide names' : "See who's coming"}</button></span></div>` : ''}
           ${ctrl}
         </div>
       </div>`;

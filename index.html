@@ -815,6 +815,18 @@
   .ts-grid-date-head{ z-index:3; }
   .ts-grid-date{ font-family:'Inter',sans-serif; font-size:11px; color:var(--ink); background:#FBFAF5; }
   .ts-grid-closed{ color:var(--rust); font-style:italic; text-align:center; }
+  .ts-grid-mark{ display:none; }
+  @media print{
+    body.ts-printing-grid .ts-grid-wrap{ overflow:visible !important; border:none; }
+    body.ts-printing-grid .ts-grid-table{ table-layout:fixed; width:100%; font-size:8px; }
+    body.ts-printing-grid .ts-grid-table th, body.ts-printing-grid .ts-grid-table td{ white-space:normal; padding:2px 1px; text-align:center; overflow-wrap:anywhere; position:static !important; }
+    body.ts-printing-grid .ts-grid-table thead th{ font-size:7px; letter-spacing:0; text-transform:none; overflow-wrap:normal; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    body.ts-printing-grid .ts-grid-date-head, body.ts-printing-grid .ts-grid-date{ width:62px; text-align:left !important; font-size:8px; }
+    body.ts-printing-grid .ts-grid-table tr{ break-inside:avoid; }
+    body.ts-printing-grid .ts-grid-name{ display:none; }
+    body.ts-printing-grid .ts-grid-mark{ display:inline; font-weight:700; }
+    body.ts-printing-grid .ts-grid-disclaimer, body.ts-printing-grid .ts-duty-controls{ display:none !important; }
+  }
   @media (max-width:640px){
     .ts-cal-grid{ grid-template-columns:1fr; }
     .ts-cal-header:nth-child(2), .ts-cal-header:nth-child(3){ display:none; }
@@ -1174,11 +1186,11 @@
   const GOLF_TOMORROW_EXTRA_CC = ['stevekirchhoff52@gmail.com', 'rtleene@aol.com'];
   const BOOKING_WINDOW_DAYS = 14; // club allows booking 2 weeks ahead
   const WEEKS_AHEAD = 52;
-  const VERSION_DATE = 'December 17, 2026'; // update this each time a change is promoted to live
+  const VERSION_DATE = 'December 20, 2026'; // update this each time a change is promoted to live
   // Shown in the top-right corner next to the script's own SCRIPT_VERSION, so
   // it's easy to see which page and script versions a site is running.
   // Bump it with every change to this file.
-  const APP_VERSION = '2026.12.17e';
+  const APP_VERSION = '2026.12.20';
   const PLAY_DOWS = [1,3,5]; // Mon, Wed, Fri
   const HOLES_CYCLE = ['18','F9','B9'];
   const HOLES_LABEL = { '18': '18 holes', 'F9': 'Front 9', 'B9': 'Back 9' };
@@ -6173,7 +6185,7 @@ function computedCourseHandicap(indexVal, tee){
           return `<tr><td class="ts-grid-date">${dateLabel}</td><td class="ts-grid-closed" colspan="${roster.length}">Club Closed</td></tr>`;
         }
         const signedIds = new Set((data.signups[key] || []).map(e => e.id));
-        const cells = roster.map(p => `<td>${signedIds.has(p.id) ? playerLabel(p) : ''}</td>`).join('');
+        const cells = roster.map(p => `<td>${signedIds.has(p.id) ? `<span class="ts-grid-name">${playerLabel(p)}</span><span class="ts-grid-mark">✓</span>` : ''}</td>`).join('');
         return `<tr><td class="ts-grid-date">${dateLabel}</td>${cells}</tr>`;
       }).join('');
       gridEl.innerHTML = `
@@ -7614,8 +7626,9 @@ function computedCourseHandicap(indexVal, tee){
           : 'A player was swapped — click above to confirm before Live Scoring reflects it.'}</p>
         ${isAdmin && dateKey >= fmtDateKey(new Date()) ? `
         <div style="margin-top:14px;">
+          <button type="button" class="ts-manage-btn" id="ts-preview-nightly-btn" data-send-nightly-date="${dateKey}">👁 Preview email</button>
           <button type="button" class="ts-manage-btn" id="ts-send-nightly-btn" data-send-nightly-date="${dateKey}">✉️ Email updated teams to the group</button>
-          <p style="margin:6px 0 0; font-size:12px; color:#6b6a5e;">Resends the "playing tomorrow" email with these teams, marked "Updated:" in the subject. Use it after a drop-out or a change of teams.</p>
+          <p style="margin:6px 0 0; font-size:12px; color:#6b6a5e;">Preview shows the email exactly as it would go out (teams, or groups once they're accepted), and you can send it from there. Sending resends the "playing tomorrow" email with these teams, marked "Updated:" in the subject. Use it after a drop-out or a change of teams.</p>
         </div>` : ''}
       </div>`;
 
@@ -9711,7 +9724,24 @@ function computedCourseHandicap(indexVal, tee){
   function wireEvents(){
     ['ts-print-snapshot', 'ts-print-schedule', 'ts-print-duty', 'ts-print-roster', 'ts-print-scorecards'].forEach(id => {
       const btn = document.getElementById(id);
-      if(btn){ btn.onclick = () => window.print(); }
+      if(btn){ btn.onclick = () => {
+        // Grid view prints the WHOLE grid (Dec 20, 2026): every player
+        // column fits across a landscape page, with a check mark in place
+        // of the name (the column header already says who it is).
+        const gridPrint = id === 'ts-print-schedule' && scheduleSort === 'grid';
+        let pageStyle = null;
+        if(gridPrint){
+          document.body.classList.add('ts-printing-grid');
+          pageStyle = document.createElement('style');
+          pageStyle.textContent = '@page { size: landscape; margin: 0.4in; }';
+          document.head.appendChild(pageStyle);
+        }
+        window.print();
+        if(gridPrint){
+          document.body.classList.remove('ts-printing-grid');
+          if(pageStyle) pageStyle.remove();
+        }
+      }; }
     });
 
     const unlockClosuresBtn = document.getElementById('ts-unlock-closures');
@@ -9917,6 +9947,72 @@ function computedCourseHandicap(indexVal, tee){
           'Cancel'
         );
         if(!proceed) return;
+        await sendNightlyNow(key);
+      };
+    }
+
+    // "Preview email" (Dec 20, 2026): asks the script for the exact email
+    // (send_nightly_email with preview:true, SCRIPT_VERSION 2026.12.20+; an
+    // older script would SEND instead, so the button refuses), shows it,
+    // and "Send now" sends it.
+    const previewNightlyBtn = document.getElementById('ts-preview-nightly-btn');
+    if(previewNightlyBtn){
+      previewNightlyBtn.onclick = async () => {
+        if(!isAdmin) return;
+        const key = previewNightlyBtn.getAttribute('data-send-nightly-date');
+        if(!scriptVersion || scriptVersion < '2026.12.20'){
+          await showMessage('Script update needed', 'Preview needs the newest Apps Script (December 20, 2026). Paste the latest Code_TEST.gs (test site) or Code_LIVE.gs (live site) into Code.gs and deploy a new version, then reload this page.');
+          return;
+        }
+        const round = data.rounds[key];
+        if(round && round.teamsAccepted === false){
+          await showMessage('Accept the teams first', 'Press "Accept teams after swapping players" first, so the email shows the final teams.');
+          return;
+        }
+        let pv = null;
+        const endBusy = beginBusy('Loading email preview…');
+        try{
+          const res = await fetch(`${BACKEND_URL}?key=${encodeURIComponent(BACKEND_KEY)}&action=send_nightly_email`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ dateKey: key, preview: true })
+          });
+          pv = JSON.parse(await res.text());
+        }catch(e){ pv = null; }finally{ endBusy(); }
+        if(!pv){ await showMessage("Couldn't load preview", 'Something went wrong reaching the server. Try again in a moment.'); return; }
+        if(pv.error){ await showMessage("Couldn't load preview", pv.error); return; }
+        if(pv.sent === false){ await showMessage('Nothing to send', pv.reason || 'There is no email for that day.'); return; }
+        if(!pv.preview){ await showMessage('Email sent', 'Your script is older than expected and sent the email instead of previewing it.'); return; }
+        const send = await showNightlyPreviewModal(pv);
+        if(send) await sendNightlyNow(key);
+      };
+    }
+
+    function showNightlyPreviewModal(pv){
+      return new Promise(resolve => {
+        const modalRoot = document.getElementById('ts-modal-root');
+        modalRoot.innerHTML = `
+          <div class="ts-modal-overlay" id="ts-modal-overlay">
+            <div class="ts-modal-box ts-modal-box-wide ts-modal-box-tall">
+              <h4>Email preview</h4>
+              <p style="margin:0 0 4px;">To: ${pv.recipientCount} address${pv.recipientCount===1?'':'es'} (whole roster, pro shop and extra recipients, all visible in the To line)</p>
+              <p style="margin:0 0 4px;"><b>Subject:</b> ${esc(pv.subject || '')}</p>
+              <p style="margin:0 0 10px; font-size:12px; color:#6b6a5e;">"Send now" sends it with "Updated:" in front of the subject. The automatic email the night before goes out on its own either way, without "Updated:".</p>
+              <div class="ts-preview-scroll"><div class="ts-preview-body" style="padding:12px 14px;">${pv.html || ''}</div></div>
+              <div class="ts-modal-actions">
+                <button class="ts-modal-cancel" id="ts-modal-cancel">Close</button>
+                <button class="ts-modal-ok" id="ts-modal-ok">Send now</button>
+              </div>
+            </div>
+          </div>`;
+        const cleanup = (val) => { modalRoot.innerHTML = ''; resolve(val); };
+        document.getElementById('ts-modal-ok').onclick = () => cleanup(true);
+        document.getElementById('ts-modal-cancel').onclick = () => cleanup(false);
+        document.getElementById('ts-modal-overlay').addEventListener('click', (e) => { if(e.target.id === 'ts-modal-overlay') cleanup(false); });
+      });
+    }
+
+    async function sendNightlyNow(key){
         let parsed = null, failed = false;
         const endBusy = beginBusy('Sending email…');
         try{
@@ -9935,7 +10031,6 @@ function computedCourseHandicap(indexVal, tee){
         else if(parsed && parsed.error) await showMessage("Couldn't send", parsed.error);
         else if(parsed && parsed.sent === false) await showMessage('Not sent', parsed.reason || "The email wasn't sent.");
         else await showMessage('Email sent', `The updated teams went out${parsed && parsed.recipientCount ? ` to ${parsed.recipientCount} addresses` : ''}.`);
-      };
     }
 
     document.querySelectorAll('[data-press-team]').forEach(btn => {
